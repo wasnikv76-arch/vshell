@@ -6,3 +6,6 @@
 # Editor files
 .vscode/
 tempCodeRunnerFile.cpp
+/vshell
+/demo/fs_test
+/demo/tree_test
