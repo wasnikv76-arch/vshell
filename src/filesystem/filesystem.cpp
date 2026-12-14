@@ -5,9 +5,14 @@
 #include "filesystem.hpp"
 #include <sstream>
 
+
+
 FileSystem::FileSystem() {
     root = std::make_unique<Node>("root", true);
-    current = root.get();
+}
+
+Node* FileSystem::getRoot() const {
+    return root.get();
 }
 
 Node* FileSystem::findChild(Node* directory, const std::string& name) {
@@ -18,7 +23,7 @@ Node* FileSystem::findChild(Node* directory, const std::string& name) {
     return nullptr;
 }
 
-std::string FileSystem::mkdir(const std::string& name) {
+std::string FileSystem::mkdir(Node* current, const std::string& name) {
     if (name.empty() || name == "." || name == "..")
         return "mkdir: invalid directory name";
 
@@ -32,7 +37,7 @@ std::string FileSystem::mkdir(const std::string& name) {
     return "Directory created: " + name;
 }
 
-std::string FileSystem::touch(const std::string& name) {
+std::string FileSystem::touch(Node* current, const std::string& name) {
     if (name.empty() || name == "." || name == "..")
         return "touch: invalid file name";
 
@@ -46,13 +51,15 @@ std::string FileSystem::touch(const std::string& name) {
     return "File created: " + name;
 }
 
-std::string FileSystem::ls() const {
+std::string FileSystem::ls(Node* current) const {
     std::ostringstream output;
 
     for (const auto& child : current->children) {
         output << child->name;
+
         if (child->isDirectory)
             output << "/";
+
         output << "\n";
     }
 
@@ -62,15 +69,16 @@ std::string FileSystem::ls() const {
     return output.str();
 }
 
-std::string FileSystem::cd(const std::string& name) {
+std::string FileSystem::cd(Node*& current, const std::string& name) {
     if (name == "/") {
-        current = root.get();
+	current = root.get();
         return "";
     }
 
     if (name == "..") {
         if (current->parent)
             current = current->parent;
+
         return "";
     }
 
@@ -86,7 +94,7 @@ std::string FileSystem::cd(const std::string& name) {
     return "";
 }
 
-std::string FileSystem::pwd() const {
+std::string FileSystem::pwd(Node* current) const {
     std::vector<std::string> path;
     Node* temp = current;
 
@@ -106,7 +114,7 @@ std::string FileSystem::pwd() const {
     return result;
 }
 
-std::string FileSystem::rm(const std::string& name) {
+std::string FileSystem::rm(Node* current, const std::string& name) {
     for (auto it = current->children.begin();
          it != current->children.end(); ++it) {
 
@@ -122,7 +130,7 @@ std::string FileSystem::rm(const std::string& name) {
     return "rm: file not found";
 }
 
-std::string FileSystem::rmdir(const std::string& name) {
+std::string FileSystem::rmdir(Node* current, const std::string& name) {
     for (auto it = current->children.begin();
          it != current->children.end(); ++it) {
 
@@ -142,6 +150,7 @@ std::string FileSystem::rmdir(const std::string& name) {
 }
 
 std::string FileSystem::writeFile(
+    Node* current,
     const std::string& name,
     const std::string& content) {
 
@@ -157,7 +166,7 @@ std::string FileSystem::writeFile(
     return "Text written successfully";
 }
 
-std::string FileSystem::cat(const std::string& name) {
+std::string FileSystem::cat(Node* current, const std::string& name) {
     Node* target = findChild(current, name);
 
     if (!target)
@@ -168,6 +177,7 @@ std::string FileSystem::cat(const std::string& name) {
 
     return target->content;
 }
+
 
 namespace {
 
@@ -340,7 +350,6 @@ std::string FileSystem::loadFromDisk() {
     }
 
     root = std::move(restoredRoot);
-    current = root.get();
 
     return "Filesystem restored successfully";
 }

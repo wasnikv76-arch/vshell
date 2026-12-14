@@ -23,23 +23,25 @@ struct Node {
 class FileSystem {
 private:
     std::unique_ptr<Node> root;
-    Node* current;
 
     Node* findChild(Node* directory, const std::string& name);
 
 public:
     FileSystem();
 
-    std::string mkdir(const std::string& name);
-    std::string touch(const std::string& name);
-    std::string ls() const;
-    std::string cd(const std::string& name);
-    std::string pwd() const;
-    std::string rm(const std::string& name);
-    std::string rmdir(const std::string& name);
-    std::string writeFile(const std::string& name, const std::string& content);
-    std::string cat(const std::string& name);
-    
+    Node* getRoot() const;
+
+    std::string mkdir(Node* current, const std::string& name);
+    std::string touch(Node* current, const std::string& name);
+    std::string ls(Node* current) const;
+    std::string cd(Node*& current, const std::string& name);
+    std::string pwd(Node* current) const;
+    std::string rm(Node* current, const std::string& name);
+    std::string rmdir(Node* current, const std::string& name);
+    std::string writeFile(Node* current, const std::string& name,
+                          const std::string& content);
+    std::string cat(Node* current, const std::string& name);
+
     std::string saveToDisk();
     std::string loadFromDisk();
 };

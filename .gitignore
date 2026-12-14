@@ -10,3 +10,5 @@ tempCodeRunnerFile.cpp
 /demo/fs_test
 /demo/tree_test
 /vfilesystem.dat
+/fsserver
+/fsclient

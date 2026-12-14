@@ -1,15 +1,21 @@
 CXX = g++
-CXXFLAGS = -std=c++17 -Wall -Wextra
+CXXFLAGS = -std=c++17 -Wall -Wextra -pthread
 
-TARGET = vshell
-SOURCES = src/main.cpp src/filesystem/filesystem.cpp
+SERVER = fsserver
+CLIENT = fsclient
 
-all: $(TARGET)
+SERVER_SOURCES = src/server/fsserver.cpp src/filesystem/filesystem.cpp
+CLIENT_SOURCES = src/client/fsclient.cpp
 
-$(TARGET): $(SOURCES)
-	$(CXX) $(CXXFLAGS) $(SOURCES) -o $(TARGET)
+all: $(SERVER) $(CLIENT)
+
+$(SERVER): $(SERVER_SOURCES)
+	$(CXX) $(CXXFLAGS) $(SERVER_SOURCES) -o $(SERVER)
+
+$(CLIENT): $(CLIENT_SOURCES)
+	$(CXX) $(CXXFLAGS) $(CLIENT_SOURCES) -o $(CLIENT)
 
 clean:
-	rm -f $(TARGET)
+	rm -f $(SERVER) $(CLIENT) vshell
 
 .PHONY: all clean
