@@ -41,6 +41,8 @@ vector<string> tokenize(const string& input) {
 int main() {
     FileSystem fs;
 
+    cout << fs.loadFromDisk() << "\n";
+
     using Command = function<void(const vector<string>&)>;
 
     unordered_map<string, Command> commands = {
@@ -155,8 +157,9 @@ int main() {
         vector<string> args(tokens.begin() + 1, tokens.end());
 
         if (command == "exit") {
-            cout << "Exiting vShell...\n";
-            break;
+        cout << fs.saveToDisk() << "\n";
+        cout << "Exiting vShell...\n";
+        break;
         }
 
         auto it = commands.find(command);
@@ -171,3 +174,4 @@ int main() {
 
     return 0;
 }
+

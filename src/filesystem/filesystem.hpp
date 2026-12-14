@@ -39,6 +39,9 @@ public:
     std::string rmdir(const std::string& name);
     std::string writeFile(const std::string& name, const std::string& content);
     std::string cat(const std::string& name);
+    
+    std::string saveToDisk();
+    std::string loadFromDisk();
 };
 
 #endif
